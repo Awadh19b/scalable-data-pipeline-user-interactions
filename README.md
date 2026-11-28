@@ -1,0 +1,120 @@
+# Scalable Data Engineering Pipeline for Large-Scale User Interaction Data
+
+Bachelor thesis project: design and experimental evaluation of a data pipeline
+that ingests, processes and stores user interaction events (views, clicks,
+searches, purchases). The main focus is the pipeline and its measured
+performance (throughput, latency, resource usage, scalability).
+
+## Architecture
+
+```
+Event Generator -> Kafka -> Spark Structured Streaming -> Parquet -> DuckDB -> simple recommender
+```
+
+| Stage | Tool | Status |
+|---|---|---|
+| Event generator | Python | done |
+| Ingestion | Kafka (Docker) | done |
+| Processing | Spark Structured Streaming | planned |
+| Storage | Parquet | planned |
+| Analytical queries | DuckDB | planned |
+| Recommendation demo | popularity-based | planned |
+
+## Requirements
+
+- Docker Desktop (with Docker Compose)
+- Python 3.10+
+
+## Quick start
+
+### 1. Start Kafka
+
+```bash
+docker compose up -d
+```
+
+### 2. Create the topic (4 partitions, so parallelism can be tested later)
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --create --topic user-events --partitions 4 --replication-factor 1 --bootstrap-server localhost:9092
+```
+
+### 3. Install the generator's dependencies
+
+```bash
+python -m venv .venv
+# Linux / macOS:
+source .venv/bin/activate
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+```
+
+### 4. Run the generator
+
+Test without Kafka first:
+
+```bash
+python generator/generate_events.py --dry-run --total 20 --rate 10
+```
+
+Then send real events:
+
+```bash
+python generator/generate_events.py --total 100000 --rate 5000
+```
+
+The script prints the rate it actually achieved. If this is lower than the
+target rate, the generator itself is the bottleneck and the measurements
+are not valid.
+
+### 5. Check that events arrived
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh --topic user-events --from-beginning --max-messages 5 --bootstrap-server localhost:9092
+```
+
+Count the events in the topic (sum of the end offsets of all partitions):
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-get-offsets.sh --topic user-events --bootstrap-server localhost:9092
+```
+
+### 6. Stop
+
+```bash
+docker compose down        # keep the data
+docker compose down -v     # also delete the Kafka data
+```
+
+## Event format
+
+```json
+{"event_id": "a1b2c3d4-0000000001", "user_id": 1034, "item_id": 2090,
+ "event_type": "view", "created_at": 1795831027472}
+```
+
+- `event_type`: view, click, search or purchase
+- search events also have `query`, purchase events also have `amount`
+- `created_at`: epoch milliseconds, set when the event is created. Used to
+  compute end-to-end latency (`processed_at - created_at`).
+- Same `--seed` = same stream of events (reproducible workloads).
+
+## Project structure
+
+```
+docker-compose.yml          Kafka broker
+generator/generate_events.py  synthetic event generator
+requirements.txt
+```
+
+## Roadmap
+
+- [x] Kafka in Docker
+- [x] Event generator with controlled rate
+- [ ] Spark Structured Streaming job (Kafka -> Parquet, adds `processed_at`)
+- [ ] DuckDB queries over the Parquet output
+- [ ] Data quality checks (no loss, no duplicates)
+- [ ] Evaluation: volume experiment, rate experiment, parallelism experiment
+- [ ] Simple recommendation demo
