@@ -101,12 +101,32 @@ docker compose down -v     # also delete the Kafka data
   compute end-to-end latency (`processed_at - created_at`).
 - Same `--seed` = same stream of events (reproducible workloads).
 
+## Documentation
+
+Full project documentation, with diagrams, is in the [`docs/`](docs/README.md) folder:
+
+| Document | Content |
+|---|---|
+| [01 Problem and objectives](docs/01-problem-and-objectives.md) | Problem, objectives, research questions, scope |
+| [02 Requirements](docs/02-requirements.md) | Functional and measurable requirements |
+| [03 Architecture](docs/03-architecture.md) | Components, diagrams, technology justification |
+| [04 Data model](docs/04-data-model.md) | Event schema, Kafka topic, Parquet output |
+| [05 Evaluation plan](docs/05-evaluation-plan.md) | Metrics, experiments, run protocol |
+| [06 Development environment](docs/06-development-environment.md) | Tools, versions, how to run |
+| [07 Testing plan and results](docs/07-testing-plan.md) | Test cases and results so far |
+| [08 Literature review plan](docs/08-literature-review-plan.md) | Topics and sources |
+| [09 Decision log](docs/09-decision-log.md) | Why each technical decision was made |
+
 ## Project structure
 
 ```
-docker-compose.yml          Kafka broker
-generator/generate_events.py  synthetic event generator
-requirements.txt
+.
+├── docker-compose.yml            Kafka broker (Spark will be added)
+├── generator/
+│   └── generate_events.py        synthetic event generator
+├── requirements.txt              Python dependencies
+├── docs/                         project documentation
+└── README.md
 ```
 
 ## Roadmap
