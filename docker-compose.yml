@@ -24,7 +24,6 @@ services:
       - kafka-data:/var/lib/kafka/data
 
   # Optional web UI for looking at topics and messages.
-  # Only starts with: docker compose --profile ui up -d
   kafka-ui:
     image: ghcr.io/kafbat/kafka-ui:latest
     container_name: kafka-ui
