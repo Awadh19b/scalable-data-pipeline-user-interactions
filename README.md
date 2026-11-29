@@ -8,7 +8,11 @@ performance (throughput, latency, resource usage, scalability).
 ## Architecture
 
 ```
-Event Generator -> Kafka -> Spark Structured Streaming -> Parquet -> DuckDB -> simple recommender
+Event Generator -> Kafka -> Spark Structured Streaming -> Parquet (staging)
+                                                          |
+   Dimension data (users, items) ------------------------> DuckDB data warehouse (star schema, marts)
+                                                          |
+                                          simple recommender, optional Streamlit dashboard
 ```
 
 | Stage | Tool | Status |
@@ -16,9 +20,11 @@ Event Generator -> Kafka -> Spark Structured Streaming -> Parquet -> DuckDB -> s
 | Event generator | Python | done |
 | Ingestion | Kafka (Docker) | done |
 | Processing | Spark Structured Streaming | planned |
-| Storage | Parquet | planned |
-| Analytical queries | DuckDB | planned |
+| Staging storage | Parquet | planned |
+| Dimension data | Python generator (users, items) | planned |
+| Data warehouse | DuckDB (star schema and marts) | planned |
 | Recommendation demo | popularity-based | planned |
+| Dashboard | Streamlit (optional, demo only) | planned |
 
 ## Requirements
 
@@ -109,8 +115,8 @@ Full project documentation, with diagrams, is in the [`docs/`](docs/README.md) f
 |---|---|
 | [01 Problem and objectives](docs/01-problem-and-objectives.md) | Problem, objectives, research questions, scope |
 | [02 Requirements](docs/02-requirements.md) | Functional and measurable requirements |
-| [03 Architecture](docs/03-architecture.md) | Components, diagrams, technology justification |
-| [04 Data model](docs/04-data-model.md) | Event schema, Kafka topic, Parquet output |
+| [03 Architecture](docs/03-architecture.md) | Components, diagrams, warehouse design, technology justification |
+| [04 Data model](docs/04-data-model.md) | Event schema, Kafka topic, Parquet output, warehouse star schema |
 | [05 Evaluation plan](docs/05-evaluation-plan.md) | Metrics, experiments, run protocol |
 | [06 Development environment](docs/06-development-environment.md) | Tools, versions, how to run |
 | [07 Testing plan and results](docs/07-testing-plan.md) | Test cases and results so far |
@@ -129,12 +135,16 @@ Full project documentation, with diagrams, is in the [`docs/`](docs/README.md) f
 └── README.md
 ```
 
+Planned folders: `spark/`, `warehouse/`, `dashboard/` (optional), `experiments/` and `results/`.
+
 ## Roadmap
 
 - [x] Kafka in Docker
 - [x] Event generator with controlled rate
 - [ ] Spark Structured Streaming job (Kafka -> Parquet, adds `processed_at`)
-- [ ] DuckDB queries over the Parquet output
-- [ ] Data quality checks (no loss, no duplicates)
-- [ ] Evaluation: volume experiment, rate experiment, parallelism experiment
+- [ ] Dimension data generator (users, items)
+- [ ] DuckDB data warehouse: star schema, load script, marts
+- [ ] Data quality checks (no loss, no duplicates, no orphan keys)
+- [ ] Evaluation: volume, rate, parallelism and warehouse experiments
 - [ ] Simple recommendation demo
+- [ ] Optional Streamlit dashboard
