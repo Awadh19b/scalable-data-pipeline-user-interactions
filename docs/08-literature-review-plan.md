@@ -1,53 +1,28 @@
-# 08 - Literature Review Plan
+# 09 - Decision Log
 
+Each decision records what was decided, why, and what was rejected. If a decision changes, the old entry is kept and marked as superseded, so the history stays visible.
 
-
-## 1. Purpose
-
-The literature review must show what is already known about building and evaluating stream-processing pipelines, which similar solutions exist, and where this thesis fits. It also supports the technology choices in [03 Architecture](03-architecture.md).
-
-## 2. Questions the review answers
-
-| # | Question | Used in |
-|---|---|---|
-| L1 | Which architectural patterns exist for batch and stream data processing (Lambda, Kappa)? | 03 Architecture |
-| L2 | How do Kafka and Spark Structured Streaming work, and what guarantees do they give? | 03 Architecture, technology justification |
-| L3 | How are throughput and latency of stream-processing systems measured in existing work? | 05 Evaluation plan |
-| L4 | Which similar pipelines and benchmarks exist, and what did they find about scaling? | Related work, comparison with results |
-| L5 | Why are columnar formats and embedded analytical databases suitable at this scale? | Technology justification |
-| L6 | How do recommender systems use interaction data, and what do they need from a pipeline? | Context, O5 |
-| L7 | How is a dimensional model (star schema) designed, and when is it better than querying flat files? | 04 Data model, O6 |
-
-## 3. Candidate sources
-
+| ID | Decision | Reason | Alternatives rejected | Basis | Status |
+|---|---|---|---|---|---|
+| DD-01 | The thesis focuses on the data engineering pipeline. The recommender is a small secondary demo | the main contribution must be the design and experimental evaluation of the pipeline | A machine-learning focused thesis |  feedback | Accepted |
+| DD-02 | Kafka is used for ingestion | Partitioned, replayable log, standard in event streaming, partitions allow parallelism experiments | RabbitMQ, Redpanda, Pulsar | Supervisor suggestion, technical fit | Accepted |
 <<<<<<< HEAD
-| Topic | Candidate source |
-|---|---|
-| Kafka design | Kreps, Narkhede, Rao: "Kafka: a distributed messaging system for log processing" (NetDB 2011) |
-| Structured Streaming | Armbrust et al.: "Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark" (SIGMOD 2018) |
-| Spark overview | Zaharia et al.: "Apache Spark: A Unified Engine for Big Data Processing" (Communications of the ACM, 2016) |
-| Streaming benchmarks | Karimov et al.: "Benchmarking Distributed Stream Data Processing Systems" (ICDE 2018) |
-| Streaming benchmarks | Chintapalli et al.: Yahoo streaming benchmark paper (2016) |
-| Lambda and Kappa | Kreps: "Questioning the Lambda Architecture" (O'Reilly Radar, 2014) |
-| Lambda architecture | Marz and Warren: "Big Data: Principles and Best Practices of Scalable Realtime Data Systems" (Manning, 2015) |
-| Data systems fundamentals | Kleppmann: "Designing Data-Intensive Applications" (O'Reilly, 2017) |
-| DuckDB | Raasveldt and Mühleisen: "DuckDB: an Embeddable Analytical Database" (SIGMOD 2019) |
-| Official documentation | Apache Kafka, Apache Spark Structured Streaming, Apache Parquet, DuckDB documentation |
-| Recommender context | One survey or textbook chapter on recommender systems |
+| DD-03 | Spark Structured Streaming is the single processing engine |  scalability to be demonstrated experimentally, which needs a processing engine with configurable parallelism. | Apache Flink  |  feedback | Accepted |
+| DD-04 | Processed data is stored as Parquet and queried with DuckDB | Columnar format that DuckDB reads directly, no database server to run | PostgreSQL, MinIO, a lakehouse format such as Delta or Iceberg | Technical fit for single-machine scale | Accepted |
+| DD-05 | Redis and a FastAPI serving layer are not part of the system | They would add components that are not evaluated. The recommender reads the processed data through DuckDB. An earlier design with a Redis feature store and ALS serving was replaced | Redis feature store, FastAPI service, ALS model | Scope reduction | Accepted |
 =======
-| Topic | Candidate source | Status |
-|---|---|---|
-| Kafka design | Kreps, Narkhede, Rao: "Kafka: a distributed messaging system for log processing" (NetDB 2011) | To read |
-| Structured Streaming | Armbrust et al.: "Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark" (SIGMOD 2018) | To read |
-| Spark overview | Zaharia et al.: "Apache Spark: A Unified Engine for Big Data Processing" (Communications of the ACM, 2016) | To read |
-| Streaming benchmarks | Karimov et al.: "Benchmarking Distributed Stream Data Processing Systems" (ICDE 2018) | To read |
-| Streaming benchmarks | Chintapalli et al.: Yahoo streaming benchmark paper (2016) | To find and read |
-| Lambda and Kappa | Kreps: "Questioning the Lambda Architecture" (O'Reilly Radar, 2014) | To read |
-| Lambda architecture | Marz and Warren: "Big Data: Principles and Best Practices of Scalable Realtime Data Systems" (Manning, 2015) | To read relevant chapters |
-| Data systems fundamentals | Kleppmann: "Designing Data-Intensive Applications" (O'Reilly, 2017) | To read relevant chapters |
-| DuckDB | Raasveldt and Mühleisen: "DuckDB: an Embeddable Analytical Database" (SIGMOD 2019) | To read |
-| Dimensional modelling | Kimball and Ross: "The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling" (Wiley, 3rd edition, 2013) | To read relevant chapters |
-| Official documentation | Apache Kafka, Apache Spark Structured Streaming, Apache Parquet, DuckDB, Streamlit documentation (and dbt, only if it is adopted) | Use for technical details |
-| Recommender context | One survey or textbook chapter on recommender systems | To choose |
+| DD-03 | Spark Structured Streaming is the single processing engine | The supervisor asked for scalability to be demonstrated experimentally, which needs a processing engine with configurable parallelism. PySpark fits the author's Python and SQL skills | Apache Flink (steeper learning curve in Python), using both engines (supervisor advised choosing one), plain Python consumer | Supervisor feedback | Accepted |
+| DD-04 | Processed data is stored as Parquet and queried with DuckDB, which also acts as the data warehouse (see DD-13) | Columnar format that DuckDB reads directly, no database server to run | PostgreSQL, MinIO, a lakehouse format such as Delta or Iceberg | Technical fit for single-machine scale | Accepted |
+| DD-05 | Redis and a FastAPI serving layer are not part of the system | They would add components that are not evaluated. The recommender reads the processed data through DuckDB. An earlier design with a Redis feature store and ALS serving was replaced | Redis feature store, FastAPI service, ALS model | Scope reduction after supervisor feedback | Accepted |
 >>>>>>> 2096fed (Docs V2.0)
-
+| DD-06 | The data is synthetic, produced by a custom generator | Rate, volume and seed must be controllable and reproducible. Public datasets such as MovieLens are small and have no controllable arrival rate | MovieLens or other public datasets as the main source | Evaluation needs | Accepted |
+| DD-07 | Kafka runs as a single node. The topic has 4 partitions, and 8 for the parallelism experiment E3 | One laptop. Partitions must be at least the highest parallelism tested | Multi-broker cluster | Constraint C-1 | Accepted |
+| DD-08 | Latency is `processed_at - created_at`, and the generator runs in a container during latency experiments so both timestamps use the same clock | Docker Desktop on Windows runs containers in a virtual machine whose clock can differ from the host clock | Generator on the host with no check | Evaluation validity | Pending implementation |
+| DD-09 | Spark runs in Docker | Python 3.14, which PySpark may not support yet, and Spark needs Java. A container avoids both problems and keeps the setup reproducible | - | Setup constraint | TBD |
+| DD-10 | Volume and arrival rate are separate experiments. E1 (volume) uses a preloaded backlog, E2 (rate) uses a live arrival rate |  to distinguish the two. A preloaded backlog measures capacity without the arrival rate | One combined experiment | feedback | Accepted |
+| DD-11 | The code and documents are kept in a public GitHub repository with a README and run instructions | Required for the Thesis I assessment | - | - | Accepted |
+| DD-12 | Parquet output layout (single folder or partitioned) | To be decided when the Spark job is built | | | Open |
+| DD-13 | A data warehouse with a star schema and data marts is added in DuckDB, loaded from the Parquet files | Modelling, key management, deduplication and quality control are core data engineering work. It creates new measurable quantities (load time, size, query time, experiment E4) and needs no new tool. The supervisor allowed storage in "an appropriate database or analytical storage system" | A separate warehouse product (PostgreSQL, ClickHouse), staying with flat Parquet files only | Author's proposal, 2026-11-29 | Proposed, to be confirmed with the supervisor |
+| DD-14 | An optional Streamlit dashboard shows marts and results. It is used for demonstration only and is not running during experiments | Python only, no server setup, quick to build. It adds nothing to the measurements | Grafana, Apache Superset, notebook | Author's proposal, 2026-11-29 | Proposed, optional |
+| DD-15 | Whether to use dbt (dbt-duckdb) for the warehouse transformations and tests | It would make the transformations versioned and tested, but it adds one more tool to learn and explain | Plain SQL scripts | Author is considering it | Open |
+| DD-16 | Dimension data for users and items is created synthetically with a seed | The star schema needs descriptive attributes to be meaningful, and real data is not available | Public datasets | Needed for DD-13 | Proposed |
