@@ -25,6 +25,10 @@
 | T-10 | System | Restart the Spark job during a run | No loss and no duplicates after recovery | NFR-1, NFR-2 | Planned, optional |
 | T-11 | System | Fresh checkout, follow the documented commands | Pipeline starts and processes events | FR-7 | Planned |
 | T-12 | System | Recommender top-N equals the DuckDB popularity query | Same items in the same order | FR-5 | Planned |
+| T-13 | System | Fact rows plus rejected rows equal the valid rows in the Parquet files | Equal | FR-9, NFR-11 | Planned |
+| T-14 | System | Check the fact table for rows without a dimension row and for duplicate `event_id` | 0 orphan rows, 0 duplicates | FR-9, NFR-11 | Planned |
+| T-15 | System | Compare each mart with the same query on the fact table | Identical results | FR-10 | Planned |
+| T-16 | System | Start the dashboard against the warehouse | Pages show data, the file is opened read-only | FR-11 | Planned (optional) |
 
 ## 3. Pass criteria
 
