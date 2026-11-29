@@ -2,16 +2,15 @@
 
 ## 1. Hardware and operating system
 
-Fill in these values before running the experiments. They must be reported in the thesis.
 
 | Item | Value |
 |---|---|
-| Machine | TODO: laptop model |
-| CPU | TODO: model, physical cores, logical cores |
-| RAM | TODO: total GB |
-| Disk | TODO: type (SSD) and free space |
-| Operating system | Windows, TODO: version |
-| Memory and CPU limit given to Docker Desktop | TODO |
+| Machine | ASUS TUF Gaming F16 |
+| CPU | Intel Core i5-12500H (12th Gen), Physical cores	12, Logical cores	16 |
+| RAM | 16 GB (15.63 GB detected) |
+| Disk | WD PC SN740 NVMe SSD, 512 GB, SK Hynix NVMe SSD, 512 GB |
+| Operating system | Windows 11 |
+| Memory and CPU limit given to Docker Desktop | Default |
 | Power mode during experiments | Plugged in, high performance |
 
 ## 2. Software
