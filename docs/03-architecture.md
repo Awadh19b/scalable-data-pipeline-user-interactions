@@ -91,7 +91,7 @@ The latency therefore includes the time in the generator buffer, in Kafka, waiti
 | Parquet | Columnar, compressed, standard format for analytics. DuckDB reads it directly | CSV, JSON, Delta Lake, Iceberg | CSV and JSON are slow and large. Table formats add complexity that this scale does not need |
 | DuckDB | Embedded analytical SQL engine, no server, reads Parquet files directly, fast on a single machine | PostgreSQL, ClickHouse | A database server would add a component to run and explain without improving the evaluation |
 | Docker Compose | Reproducible environment, one command to start | Manual installation | Not reproducible for the reader or the examiner |
-| Python | Generator, evaluation scripts, recommender | Java, Scala | Python is the author's main language, and PySpark and DuckDB both have Python APIs |
+| Python | Generator, evaluation scripts, recommender | Java, Scala | PySpark and DuckDB both have Python APIs |
 
 ## 6. Delivery and ordering notes
 
