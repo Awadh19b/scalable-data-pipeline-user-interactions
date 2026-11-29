@@ -2,35 +2,31 @@
 
 ## 1. Hardware and operating system
 
+Fill in these values before running the experiments. They must be reported in the thesis.
 
 | Item | Value |
 |---|---|
-| Machine | ASUS TUF Gaming F16 |
-| CPU | Intel Core i5-12500H (12th Gen), Physical cores	12, Logical cores	16 |
-| RAM | 16 GB (15.63 GB detected) |
-| Disk | WD PC SN740 NVMe SSD, 512 GB, SK Hynix NVMe SSD, 512 GB |
-| Operating system | Windows 11 |
-| Memory and CPU limit given to Docker Desktop | Default |
+| Machine | TODO: laptop model |
+| CPU | TODO: model, physical cores, logical cores |
+| RAM | TODO: total GB |
+| Disk | TODO: type (SSD) and free space |
+| Operating system | Windows, TODO: version |
+| Memory and CPU limit given to Docker Desktop | TODO |
 | Power mode during experiments | Plugged in, high performance |
 
 ## 2. Software
 
 | Tool | Version | Purpose |
 |---|---|---|
-| Docker Desktop with Docker Compose | Docker version 29.8.0 | Runs Kafka and Spark |
+| Docker Desktop with Docker Compose | TODO: record `docker --version` | Runs Kafka and Spark |
 | Kafka | `apache/kafka:3.9.0` (image) | Ingestion |
 | Python | 3.14 (virtual environment in `.venv`) | Generator and scripts |
 | confluent-kafka | 2.16.2 | Kafka producer library |
 | Spark / PySpark | TBD when the Spark job is added | Processing |
-<<<<<<< HEAD
-| DuckDB | TBD | Analytics |
-| Git and GitHub | git version 2.46.0.windows.1 | Version control, public repository |
-=======
 | DuckDB | TBD | Data warehouse and analytics |
 | Streamlit | TBD, optional | Demonstration dashboard |
 | dbt (dbt-duckdb) | Not decided | Possible management of warehouse transformations (DD-15) |
 | Git and GitHub | TODO: record `git --version` | Version control, public repository |
->>>>>>> 2096fed (Docs V2.0)
 | VS Code | any recent version | Editor |
 
 Python 3.14 is very new and PySpark may not support it. Spark therefore runs inside Docker, so the host Python version does not matter for the processing job (see [DD-09](09-decision-log.md)).
