@@ -19,6 +19,10 @@ The goal of the evaluation is to answer RQ1 to RQ4 with measurements, not with c
 | Data loss | Events sent - events in output | count | Generator summary vs output row count |
 | Duplicates | Rows - distinct `event_id` | count | DuckDB query |
 | Generator accuracy | Achieved rate / target rate | % | Generator summary |
+| Warehouse load time | Time to load the staging files into the fact and dimension tables and to build the marts | s | Timer around the load script |
+| Warehouse size | Size of the DuckDB file | MB | File size |
+| Query time | Time of a fixed set of analytical queries on the star schema and directly on the Parquet files, cold and warm | ms | Timer around each query, median of repeats |
+| Rejected rows | Rows rejected during the load (invalid or duplicate) | count | Load script log |
 
 Latency includes waiting for the next micro-batch. The trigger interval is fixed per experiment and reported with the results.
 
@@ -30,12 +34,15 @@ Latency includes waiting for the next micro-batch. The trigger interval is fixed
 | E1 | Volume scaling | How processing cost grows with data volume (RQ1, RQ3) | Total volume: 100k, 1M, 10M events | Parallelism, topic content preloaded | Processing time, throughput, CPU, peak memory |
 | E2 | Arrival-rate scaling | How latency and backlog behave as events arrive faster, and where the pipeline stops keeping up (RQ1, RQ2, RQ3) | Arrival rate: for example 1k, 2k, 5k, 10k, 20k events/s, up to the generator ceiling from E-G | Volume 1M, parallelism | Latency p50/p95/p99, backlog over time, sustained throughput |
 | E3 | Parallelism scaling | Whether more parallel tasks give more throughput, and where it stops (RQ3, RQ4) | Spark local[N] with N = 1, 2, 4, 8 (up to the number of logical cores) | Volume 10M, preloaded | Processing time, speed-up S(N) = T(1)/T(N), efficiency S(N)/N, CPU, memory |
+| E4 | Warehouse load and query performance | How load time, size and query time of the data warehouse grow with data volume, and how star-schema queries compare with queries on the raw Parquet files (RQ5) | Volume: 100k, 1M, 10M events (the Parquet output of E1) | Schema, queries, hardware | Load time, rows per second, warehouse size, median query time (cold and warm) on the star schema and on Parquet, rejected rows |
 
 Design notes:
 
 - **E1 uses a preloaded backlog.** All events are written to Kafka first, then the Spark job processes them as fast as it can. This measures processing capacity versus volume without mixing in the arrival rate. Latency is not reported for E1, because events wait in the backlog.
 - **E2 uses a live arrival rate.** The generator sends at a fixed rate while Spark runs. This measures latency and the point where the backlog starts to grow.
 - **E3 needs at least as many Kafka partitions as the highest N.** The topic is created with 8 partitions for this experiment.
+- **E4 runs after E1.** It reuses the Parquet files that E1 produces, loads them into the warehouse and runs the same fixed set of queries on the star schema and on the Parquet files. Each query is run several times, and cold and warm runs are reported separately, because DuckDB caches data after the first run.
+- **The dashboard is not running during any experiment**, because it would use CPU and memory.
 - The numbers above are initial values. They will be reduced or extended depending on what the laptop can handle, and the final values recorded in the thesis.
 
 ## 3. Run protocol
@@ -54,7 +61,7 @@ Result CSV columns: `experiment, run_id, repetition, volume, target_rate, achiev
 ## 4. Analysis
 
 - Report the median and the spread (minimum and maximum, or interquartile range) of the repetitions, not a single value.
-- Plots: processing time vs volume (E1), latency percentiles and backlog vs rate (E2), speed-up and efficiency vs parallelism (E3).
+- Plots: processing time vs volume (E1), latency percentiles and backlog vs rate (E2), speed-up and efficiency vs parallelism (E3), load time and query time vs volume (E4).
 - Identify the scalability limit explicitly: the rate at which the backlog starts to grow (E2) and the parallelism beyond which speed-up flattens (E3). A flat or negative result is a valid finding.
 
 ## 5. Acceptance criteria
@@ -80,3 +87,5 @@ First generator and ingestion test on 2026-11-28: 100,000 events at a target of 
 | Synthetic uniform data | Real data is skewed | State it, optional skewed generator as extension |
 | Single machine | Results do not predict cluster behaviour | State it, limit conclusions to single-machine scaling |
 | First-run effects (JVM warm-up, caches) | Slower first run | Discard a warm-up run |
+| DuckDB caching | Warm queries are faster than cold queries | Report cold and warm query times separately |
+| Dashboard or other tools running | Extra load on CPU and memory | Stop the dashboard and the Kafka UI during experiments |
