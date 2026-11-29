@@ -10,9 +10,13 @@ Every requirement has an ID, a way to verify it, and a status. Numeric targets a
 | FR-2 | Events are ingested through a Kafka topic with several partitions | T-03, T-04, T-05 | Done |
 | FR-3 | A Spark Structured Streaming job reads the topic, adds a `processed_at` timestamp and writes the events as Parquet files | T-06 | Planned |
 | FR-4 | The processed data can be queried with SQL through DuckDB | T-06, T-07 | Planned |
-| FR-5 | A simple popularity-based recommender produces top-N items from the processed data | T-12 | Planned |
+| FR-5 | A simple popularity-based recommender produces top-N items from the item popularity mart | T-12 | Planned |
 | FR-6 | Evaluation scripts run the experiments and write all metrics to CSV files | E1, E2, E3 | Planned |
 | FR-7 | The whole environment starts from a clean checkout with documented commands | T-11 | Partly done (Kafka and generator) |
+| FR-8 | A dimension data generator creates synthetic users (country, signup date) and items (category, price) with a seed | T-01 | Planned |
+| FR-9 | A load script fills a DuckDB star schema from the Parquet files and the dimension data, assigns surrogate keys, removes duplicate events and records rejected rows with a reason | T-13, T-14 | Planned |
+| FR-10 | Data marts (item popularity, user activity, latency summary) are built from the warehouse | T-15 | Planned |
+| FR-11 | An optional Streamlit dashboard shows the marts, quality counters and experiment results, reading the warehouse read-only | T-16 | Planned |
 
 ## 2. Non-functional and measurable requirements
 
@@ -28,6 +32,8 @@ Every requirement has an ID, a way to verify it, and a status. Numeric targets a
 | NFR-8 | Measurement validity | The generator reaches at least 98% of its target rate in every experiment | T-02, E-G | Verified at 5,000 events/s (99.9%) |
 | NFR-9 | Reproducibility | The same seed produces the same event content. Every experiment configuration is repeated 3 to 5 times and reported with median and spread | T-01, evaluation protocol | Planned |
 | NFR-10 | Clock validity | `processed_at` is never earlier than `created_at` (no negative latency) | T-09 | Planned |
+| NFR-11 | Warehouse integrity | The warehouse has 0 fact rows without a matching dimension row and 0 duplicate `event_id`. Every valid staging row is either loaded or counted as rejected | T-13, T-14 | Planned |
+| NFR-12 | Warehouse performance | Load time, warehouse size and query times are measured for three data volumes and reported with median and spread, and compared with querying the Parquet files directly | E4 | Planned |
 
 ## 3. Constraints
 
@@ -44,6 +50,7 @@ Every requirement has an ID, a way to verify it, and a status. Numeric targets a
 |---|---|
 | O1 | FR-1 to FR-4 |
 | O2 | FR-7, C-1 to C-3 |
-| O3 | NFR-1 to NFR-10 |
+| O3 | NFR-1 to NFR-12 |
 | O4 | NFR-4 to NFR-7, FR-6 |
 | O5 | FR-5 |
+| O6 | FR-8 to FR-10, NFR-11, NFR-12 |
