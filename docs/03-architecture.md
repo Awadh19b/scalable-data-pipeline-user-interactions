@@ -124,11 +124,7 @@ Incremental loading (upsert of new files only) and slowly changing dimensions ar
 | DuckDB (as data warehouse) | Embedded analytical SQL engine, no server, reads Parquet directly, fast on a single machine, supports the star schema and marts | PostgreSQL, ClickHouse | A database server would add a component to run and explain without improving the evaluation |
 | Streamlit (optional) | Turns a Python script into a web dashboard without a server setup or front-end code. Used for demonstration only | Grafana, Jupyter notebook, Apache Superset | Grafana and Superset need extra services. A notebook is not interactive for a live demo. Not part of the evaluation |
 | Docker Compose | Reproducible environment, one command to start | Manual installation | Not reproducible for the reader or the examiner |
-<<<<<<< HEAD
-| Python | Generator, evaluation scripts, recommender | Java, Scala | PySpark and DuckDB both have Python APIs |
-=======
 | Python | Generators, load scripts, evaluation scripts, recommender, dashboard | Java, Scala | Python is the author's main language, and PySpark and DuckDB both have Python APIs |
->>>>>>> 2096fed (Docs V2.0)
 
 **Under consideration, not decided:** dbt (with the dbt-duckdb adapter) could manage the warehouse transformations as versioned SQL models with built-in tests. It would add one tool, so the decision is open (DD-15).
 
