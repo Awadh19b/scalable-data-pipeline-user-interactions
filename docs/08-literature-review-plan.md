@@ -1,6 +1,6 @@
 # 08 - Literature Review Plan
 
-**Status:** plan only. None of the sources below has been read for the thesis yet. The list is a starting point: check every title, author, year and venue yourself, read the source, and only then cite it.
+
 
 ## 1. Purpose
 
