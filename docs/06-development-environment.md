@@ -22,8 +22,15 @@
 | Python | 3.14 (virtual environment in `.venv`) | Generator and scripts |
 | confluent-kafka | 2.16.2 | Kafka producer library |
 | Spark / PySpark | TBD when the Spark job is added | Processing |
+<<<<<<< HEAD
 | DuckDB | TBD | Analytics |
 | Git and GitHub | git version 2.46.0.windows.1 | Version control, public repository |
+=======
+| DuckDB | TBD | Data warehouse and analytics |
+| Streamlit | TBD, optional | Demonstration dashboard |
+| dbt (dbt-duckdb) | Not decided | Possible management of warehouse transformations (DD-15) |
+| Git and GitHub | TODO: record `git --version` | Version control, public repository |
+>>>>>>> 2096fed (Docs V2.0)
 | VS Code | any recent version | Editor |
 
 Python 3.14 is very new and PySpark may not support it. Spark therefore runs inside Docker, so the host Python version does not matter for the processing job (see [DD-09](09-decision-log.md)).
@@ -40,7 +47,7 @@ Python 3.14 is very new and PySpark may not support it. Spark therefore runs ins
 └── README.md                   quick start
 ```
 
-Planned additions: `spark/` (streaming job), `analysis/` (DuckDB queries, recommender), `experiments/` (evaluation scripts), `results/` (CSV files).
+Planned additions: `spark/` (streaming job), `warehouse/` (schema, load script, marts), `generator/generate_dimensions.py` (dimension data), `analysis/` (queries, recommender), `dashboard/` (optional Streamlit app), `experiments/` (evaluation scripts), `results/` (CSV files).
 
 ## 4. Running the project
 
@@ -67,3 +74,4 @@ The commands are in the [README](../README.md#quick-start). In short:
 | Date | Change |
 |---|---|
 | 2026-11-28 | Kafka broker in Docker Compose, event generator, README. First test: 100,000 events sent and counted in Kafka |
+| 2026-11-29 | Optional Kafka UI profile added. Documentation extended with the data warehouse, dimension data and the optional dashboard |
