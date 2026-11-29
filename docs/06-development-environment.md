@@ -18,13 +18,13 @@ Fill in these values before running the experiments. They must be reported in th
 
 | Tool | Version | Purpose |
 |---|---|---|
-| Docker Desktop with Docker Compose | TODO: record `docker --version` | Runs Kafka and Spark |
+| Docker Desktop with Docker Compose | Docker version 29.8.0 | Runs Kafka and Spark |
 | Kafka | `apache/kafka:3.9.0` (image) | Ingestion |
 | Python | 3.14 (virtual environment in `.venv`) | Generator and scripts |
 | confluent-kafka | 2.16.2 | Kafka producer library |
 | Spark / PySpark | TBD when the Spark job is added | Processing |
 | DuckDB | TBD | Analytics |
-| Git and GitHub | TODO: record `git --version` | Version control, public repository |
+| Git and GitHub | git version 2.46.0.windows.1 | Version control, public repository |
 | VS Code | any recent version | Editor |
 
 Python 3.14 is very new and PySpark may not support it. Spark therefore runs inside Docker, so the host Python version does not matter for the processing job (see [DD-09](09-decision-log.md)).
