@@ -12,7 +12,7 @@ The problem is studied experimentally on a single machine with a reproducible, c
 
 ## 3. Aim
 
-Design, implement and experimentally evaluate a data engineering pipeline that ingests, processes and stores user interaction events and makes them available to a simple recommendation component.
+Design, implement and experimentally evaluate a data engineering pipeline that ingests, processes and stores user interaction events in a data warehouse and makes them available to a simple recommendation component.
 
 ## 4. Objectives
 
@@ -23,6 +23,7 @@ Design, implement and experimentally evaluate a data engineering pipeline that i
 | O3 | Define measurable criteria and a measurement method: throughput, latency, processing time, CPU and memory use, data quality | [02 Requirements](02-requirements.md), [05 Evaluation plan](05-evaluation-plan.md) |
 | O4 | Evaluate the pipeline experimentally for increasing data volume, increasing arrival rate and increasing parallelism, with repeated runs, and identify its scalability limits | [05 Evaluation plan](05-evaluation-plan.md) |
 | O5 | Show how the processed data can be consumed by a simple popularity-based recommender (secondary objective) | [02 Requirements](02-requirements.md) FR-5 |
+| O6 | Model the processed events in a dimensional data warehouse (star schema with data marts) in DuckDB and evaluate its load and query performance | [03 Architecture](03-architecture.md), [04 Data model](04-data-model.md), [05 Evaluation plan](05-evaluation-plan.md) |
 
 ## 5. Research questions
 
@@ -32,6 +33,9 @@ Design, implement and experimentally evaluate a data engineering pipeline that i
 | RQ2 | What end-to-end latency does the pipeline achieve under different workload levels? | E2 |
 | RQ3 | How do CPU and memory usage change as the workload and the level of parallelism increase? | E1, E2, E3 |
 | RQ4 | Does the pipeline scale when parallelism is increased, and where do the limits appear? | E3 |
+| RQ5 | How do the load time and the query time of the data warehouse change with data volume, and how do they compare with querying the Parquet files directly? | E4 |
+
+O6 and RQ5 were added after the first agreement with the supervisor. They are proposed and still have to be confirmed with the supervisor (see [DD-13](09-decision-log.md)).
 
 ## 6. Scope
 
@@ -40,10 +44,12 @@ Design, implement and experimentally evaluate a data engineering pipeline that i
 - A synthetic event generator with controllable rate, volume and random seed
 - Ingestion with a single-node Kafka broker
 - Stream processing with Spark Structured Streaming in local mode
-- Storage as Parquet files and analysis with DuckDB
+- Storage as Parquet files (staging) and a dimensional data warehouse in DuckDB (star schema and marts)
+- Synthetic dimension data for users and items
 - Data quality checks (loss, duplicates, schema validity)
 - Experiments on volume, arrival rate and parallelism, with repeated runs
 - A simple popularity-based recommendation demo
+- An optional Streamlit dashboard for demonstration (not part of the evaluation)
 
 **Out of scope**
 
@@ -52,11 +58,13 @@ Design, implement and experimentally evaluate a data engineering pipeline that i
 - Real production data
 - Security, authentication and user privacy features
 - Long-running operation, monitoring dashboards and alerting
+- Dashboard design: the dashboard is only a demonstration tool
 
 ## 7. Expected contribution
 
 - A documented, reproducible reference pipeline that anyone can start with Docker Compose
 - A measurement method for end-to-end latency and throughput that separates data volume from arrival rate
+- A dimensional data warehouse design with measured load and query performance
 - Experimental results with repeated measurements, including an analysis of where scaling stops
 
 ## 8. Assumptions and limitations
